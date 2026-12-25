@@ -125,18 +125,50 @@ function App() {
     if (!task) return;
 
     const newTitle = window.prompt(
-      "Enter new task title",
+      "Enter new task title:",
       task.title
     );
 
     if (newTitle === null || !newTitle.trim()) return;
 
     const newDescription = window.prompt(
-      "Enter new description",
+      "Enter new description:",
       task.description
     );
 
     if (newDescription === null) return;
+
+    const currentMember = members.find(
+      (member) => member.id === task.assignedTo
+    );
+
+    const memberList = members
+      .map((member) => member.name)
+      .join(", ");
+
+    const selectedName = window.prompt(
+      `Enter member name to assign:\n${memberList}\n\nType Unassigned to remove assignment:`,
+      currentMember?.name ?? "Unassigned"
+    );
+
+    if (selectedName === null) return;
+
+    let newAssignedTo: number | null = null;
+
+    if (selectedName.trim().toLowerCase() !== "unassigned") {
+      const selectedMember = members.find(
+        (member) =>
+          member.name.toLowerCase() ===
+          selectedName.trim().toLowerCase()
+      );
+
+      if (!selectedMember) {
+        alert("Member not found. Please enter a valid member name.");
+        return;
+      }
+
+      newAssignedTo = selectedMember.id;
+    }
 
     const updatedColumns = columns.map((column) => ({
       ...column,
@@ -146,6 +178,7 @@ function App() {
               ...item,
               title: newTitle.trim(),
               description: newDescription,
+              assignedTo: newAssignedTo,
             }
           : item
       ),
